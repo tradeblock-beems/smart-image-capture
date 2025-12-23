@@ -190,6 +190,7 @@ export function captureSessionReducer(
         isComplete,
         captureState: { status: 'detecting', confidence: 0, framesAtThreshold: 0 },
         secondsOnCurrentAngle: 0,
+        consecutiveInferenceErrors: 0, // Reset per-angle error tracking
       };
     }
 
@@ -209,6 +210,7 @@ export function captureSessionReducer(
         isComplete: false,
         captureState: { status: 'detecting', confidence: 0, framesAtThreshold: 0 },
         secondsOnCurrentAngle: 0,
+        consecutiveInferenceErrors: 0, // Reset per-angle error tracking
       };
     }
 
@@ -234,6 +236,7 @@ export function captureSessionReducer(
         currentAngleIndex: nextIndex,
         captureState: { status: 'detecting', confidence: 0, framesAtThreshold: 0 },
         secondsOnCurrentAngle: 0,
+        consecutiveInferenceErrors: 0, // Reset per-angle error tracking
       };
     }
 
@@ -245,6 +248,7 @@ export function captureSessionReducer(
         currentAngleIndex: state.currentAngleIndex - 1,
         captureState: { status: 'detecting', confidence: 0, framesAtThreshold: 0 },
         secondsOnCurrentAngle: 0,
+        consecutiveInferenceErrors: 0, // Reset per-angle error tracking
       };
     }
 
@@ -264,6 +268,8 @@ export function captureSessionReducer(
       return {
         ...state,
         consecutiveInferenceErrors: newErrorCount,
+        // Manual-only mode is permanent for the session once activated.
+        // This prevents confusing mode switching. User can refresh to restart.
         isManualOnlyMode: shouldEnterManualMode || state.isManualOnlyMode,
       };
     }
