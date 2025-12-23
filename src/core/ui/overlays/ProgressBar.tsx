@@ -26,12 +26,19 @@ export function ProgressBar({
   highlightAngle,
 }: ProgressBarProps) {
   return (
-    <div className="flex items-center gap-2 px-4 py-2">
+    <div
+      className="flex items-center gap-2 px-4 py-2"
+      role="progressbar"
+      aria-label={`Capture progress: Step ${currentIndex + 1} of ${totalAngles}`}
+      aria-valuenow={currentIndex + 1}
+      aria-valuemin={1}
+      aria-valuemax={totalAngles}
+    >
       <span className="text-white text-sm font-medium min-w-[48px]">
         {currentIndex + 1} of {totalAngles}
       </span>
 
-      <div className="flex gap-1.5 flex-1 justify-center">
+      <div className="flex gap-1.5 flex-1 justify-center" aria-hidden="true">
         {angleIds.map((angleId, index) => {
           const isCaptured = capturedAngles.includes(angleId);
           const isCurrent = index === currentIndex;

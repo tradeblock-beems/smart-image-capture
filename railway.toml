@@ -5,3 +5,7 @@ builder = "nixpacks"
 startCommand = "npm start"
 healthcheckPath = "/"
 healthcheckTimeout = 300
+
+[[deploy.environmentVariables]]
+name = "NODE_ENV"
+value = "production"

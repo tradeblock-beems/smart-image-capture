@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { getConfidenceColor, clamp } from '@/lib/utils';
+import { getConfidenceColor, clamp, DEFAULT_CONFIDENCE_THRESHOLD } from '@/lib/utils';
 
 interface ConfidenceRingProps {
   /** Current confidence value (0-1) */
@@ -32,7 +32,7 @@ export function ConfidenceRing({
   const progress = clamp(confidence, 0, 1);
   const strokeDashoffset = circumference * (1 - progress);
 
-  const color = getConfidenceColor(confidence, isLocked);
+  const color = getConfidenceColor(confidence, DEFAULT_CONFIDENCE_THRESHOLD, isLocked);
 
   return (
     <div
@@ -43,6 +43,11 @@ export function ConfidenceRing({
         width={size}
         height={size}
         className="transform -rotate-90"
+        role="progressbar"
+        aria-label={`Confidence level: ${Math.round(confidence * 100)} percent`}
+        aria-valuenow={Math.round(confidence * 100)}
+        aria-valuemin={0}
+        aria-valuemax={100}
       >
         {/* Background circle */}
         <circle

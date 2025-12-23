@@ -28,6 +28,10 @@ export interface CaptureSessionState {
   captureState: CaptureState;
   /** Seconds since current angle started (for manual capture timer) */
   secondsOnCurrentAngle: number;
+  /** Consecutive inference errors count */
+  consecutiveInferenceErrors: number;
+  /** Whether in manual-only mode (ML inference disabled) */
+  isManualOnlyMode: boolean;
 }
 
 /** Data for a single captured image */
@@ -55,7 +59,9 @@ export type CaptureSessionAction =
   | { type: 'SKIP_ANGLE' }
   | { type: 'GO_BACK' }
   | { type: 'TICK_TIMER' }
-  | { type: 'RESET_SESSION' };
+  | { type: 'RESET_SESSION' }
+  | { type: 'INFERENCE_ERROR' }
+  | { type: 'INFERENCE_SUCCESS' };
 
 /** Session completion result */
 export interface CaptureSessionResult {

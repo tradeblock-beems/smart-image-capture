@@ -97,7 +97,8 @@ export function useCaptureSession({
   const isActive = isSessionActive(state);
 
   const canManualCapture =
-    isActive && state.secondsOnCurrentAngle >= profile.detection.manualCaptureDelay;
+    isActive &&
+    (state.isManualOnlyMode || state.secondsOnCurrentAngle >= profile.detection.manualCaptureDelay);
 
   // Load model on mount
   useEffect(() => {
@@ -131,61 +132,78 @@ export function useCaptureSession({
         return;
       }
 
-      const result = await predict(imageData);
-      if (!result) return;
+      // Skip ML inference if in manual-only mode
+      if (state.isManualOnlyMode) {
+        return;
+      }
 
-      lastInferenceRef.current = result;
-
-      // Get confidence for current target angle
-      const targetAngle = getCurrentAngle(state, profile);
-      const targetPrediction = result.predictions.find(
-        (p) => p.classIndex === targetAngle.detection.classIndex
-      );
-
-      if (!targetPrediction) return;
-
-      dispatch({
-        type: 'UPDATE_DETECTION',
-        confidence: targetPrediction.confidence,
-      });
-
-      // Check for auto-capture
-      if (state.captureState.status === 'locked') {
-        isCapturingRef.current = true;
-
-        // Capture the image
-        const imageDataUrl = captureFrame();
-        if (imageDataUrl) {
-          dispatch({
-            type: 'EXECUTE_CAPTURE',
-            imageDataUrl,
-            wasManual: false,
-          });
-
-          // Notify callback
-          const capture: CapturedImage = {
-            angleId: targetAngle.id,
-            imageDataUrl,
-            confidence: targetPrediction.confidence,
-            wasManual: false,
-            timestamp: new Date(),
-          };
-          onAngleCapture?.(capture);
-
-          // Move to next angle after brief delay
-          setTimeout(() => {
-            dispatch({ type: 'NEXT_ANGLE' });
-            isCapturingRef.current = false;
-          }, 300);
-        } else {
-          isCapturingRef.current = false;
+      try {
+        const result = await predict(imageData);
+        if (!result) {
+          dispatch({ type: 'INFERENCE_ERROR' });
+          return;
         }
+
+        // Mark successful inference
+        dispatch({ type: 'INFERENCE_SUCCESS' });
+        lastInferenceRef.current = result;
+
+        // Get confidence for current target angle
+        const targetAngle = getCurrentAngle(state, profile);
+        const targetPrediction = result.predictions.find(
+          (p) => p.classIndex === targetAngle.detection.classIndex
+        );
+
+        if (!targetPrediction) return;
+
+        dispatch({
+          type: 'UPDATE_DETECTION',
+          confidence: targetPrediction.confidence,
+        });
+
+        // Check for auto-capture
+        if (state.captureState.status === 'locked') {
+          isCapturingRef.current = true;
+
+          // Capture the image
+          const imageDataUrl = captureFrame();
+          if (imageDataUrl) {
+            dispatch({
+              type: 'EXECUTE_CAPTURE',
+              imageDataUrl,
+              wasManual: false,
+            });
+
+            // Notify callback
+            const capture: CapturedImage = {
+              angleId: targetAngle.id,
+              imageDataUrl,
+              confidence: targetPrediction.confidence,
+              wasManual: false,
+              timestamp: new Date(),
+            };
+            onAngleCapture?.(capture);
+
+            // Move to next angle after brief delay
+            setTimeout(() => {
+              dispatch({ type: 'NEXT_ANGLE' });
+              isCapturingRef.current = false;
+            }, 300);
+          } else {
+            isCapturingRef.current = false;
+          }
+        }
+      } catch (error) {
+        console.error('Inference error:', error);
+        dispatch({ type: 'INFERENCE_ERROR' });
       }
     },
     [
       isActive,
       modelStatus,
       predict,
+      state.isManualOnlyMode,
+      state.captureState.status,
       state,
       profile,
       captureFrame,

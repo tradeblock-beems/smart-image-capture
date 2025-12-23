@@ -32,7 +32,7 @@ export default function LandingPage() {
   }, [router]);
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-6 safe-area-top safe-area-bottom">
+    <main role="main" className="min-h-screen flex flex-col items-center justify-center p-6 safe-area-top safe-area-bottom">
       <motion.div
         className="text-center max-w-md mx-auto"
         initial={{ opacity: 0, y: 20 }}
@@ -108,6 +108,7 @@ export default function LandingPage() {
         <motion.button
           onClick={handleGetStarted}
           disabled={isLoading}
+          aria-label={isLoading ? "Requesting camera access" : "Get started with camera capture"}
           className={`
             w-full py-4 px-8 rounded-xl font-semibold text-lg
             transition-all duration-200
@@ -153,6 +154,8 @@ export default function LandingPage() {
         {permissionDenied && (
           <motion.div
             className="mt-6 p-4 rounded-lg bg-error/10 border border-error/20"
+            role="alert"
+            aria-live="polite"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
           >

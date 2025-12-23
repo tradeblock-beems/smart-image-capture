@@ -80,6 +80,7 @@ export default function ReviewPage() {
               <motion.button
                 key={angle.id}
                 onClick={() => capture && setSelectedCapture(capture)}
+                aria-label={capture ? `View ${angle.displayName} photo` : `${angle.displayName} photo not captured`}
                 className={`
                   relative aspect-square rounded-xl overflow-hidden
                   ${capture ? 'bg-surface' : 'bg-surface/50 border-2 border-dashed border-text-secondary/30'}
@@ -173,6 +174,7 @@ export default function ReviewPage() {
         <button
           onClick={handleDone}
           className="w-full py-4 bg-primary rounded-xl font-semibold text-lg"
+          aria-label={`Save ${captures.length} photos and continue`}
         >
           Save Photos
         </button>
@@ -190,6 +192,7 @@ export default function ReviewPage() {
             <button
               onClick={() => setSelectedCapture(null)}
               className="text-text-secondary"
+              aria-label="Close preview"
             >
               Close
             </button>
@@ -202,6 +205,7 @@ export default function ReviewPage() {
                 setSelectedCapture(null);
               }}
               className="text-primary"
+              aria-label={`Retake ${sneakerProfile.angles.find((a) => a.id === selectedCapture.angleId)?.displayName} photo`}
             >
               Retake
             </button>

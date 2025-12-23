@@ -71,18 +71,23 @@ export function interpolateColor(
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+/** Default confidence threshold - should match profile settings */
+export const DEFAULT_CONFIDENCE_THRESHOLD = 0.55;
+
 /**
  * Get confidence color based on value and lock state
  * @param confidence - Confidence value (0-1)
+ * @param threshold - Confidence threshold from profile (default 0.55)
  * @param isLocked - Whether capture is locked (always returns success color)
  */
 export function getConfidenceColor(
   confidence: number,
+  threshold: number = DEFAULT_CONFIDENCE_THRESHOLD,
   isLocked: boolean = false
 ): string {
   if (isLocked) return '#34C759'; // Success green
-  if (confidence >= 0.75) return '#34C759'; // Success green
-  if (confidence >= 0.5) return '#FFCC00'; // Warning yellow
+  if (confidence >= threshold) return '#34C759'; // Success green
+  if (confidence >= threshold * 0.7) return '#FFCC00'; // Warning yellow (70% of threshold)
   return '#007AFF'; // Blue
 }
 

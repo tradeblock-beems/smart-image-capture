@@ -48,7 +48,8 @@ export function resizeImageData(
 
 /**
  * Convert ImageData to normalized Float32Array for ML model input
- * Normalizes pixel values from [0, 255] to [-1, 1]
+ * Normalizes pixel values from [0, 255] to [0, 1]
+ * IMPORTANT: Must match training preprocessing (rescale=1.0/255)
  */
 export function normalizeImageData(imageData: ImageData): Float32Array {
   const { data, width, height } = imageData;
@@ -61,10 +62,10 @@ export function normalizeImageData(imageData: ImageData): Float32Array {
     const srcIdx = i * 4; // RGBA
     const dstIdx = i * 3; // RGB
 
-    // Normalize from [0, 255] to [-1, 1]
-    normalized[dstIdx] = (data[srcIdx] / 127.5) - 1;     // R
-    normalized[dstIdx + 1] = (data[srcIdx + 1] / 127.5) - 1; // G
-    normalized[dstIdx + 2] = (data[srcIdx + 2] / 127.5) - 1; // B
+    // Normalize from [0, 255] to [0, 1] - matches training preprocessing
+    normalized[dstIdx] = data[srcIdx] / 255.0;           // R
+    normalized[dstIdx + 1] = data[srcIdx + 1] / 255.0;   // G
+    normalized[dstIdx + 2] = data[srcIdx + 2] / 255.0;   // B
   }
 
   return normalized;

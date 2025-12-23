@@ -65,8 +65,10 @@ export default function CapturePage() {
     captureFrame,
     onAngleCapture: handleAngleCapture,
     onSessionComplete: handleSessionComplete,
-    usePlaceholder: true, // Use placeholder until real model is trained
+    usePlaceholder: false, // Real MobileNetV3-Small model (v2, 72% accuracy)
   });
+
+  const isManualOnlyMode = state.isManualOnlyMode;
 
   // Start session on mount
   useEffect(() => {
@@ -149,17 +151,19 @@ export default function CapturePage() {
   return (
     <main className="fixed inset-0 bg-background overflow-hidden">
       {/* Camera Feed */}
-      <Webcam
-        ref={webcamRef}
-        audio={false}
-        videoConstraints={{
-          facingMode: 'environment',
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        }}
-        className="absolute inset-0 w-full h-full object-cover"
-        screenshotFormat="image/jpeg"
-      />
+      <div aria-label="Camera viewfinder for capturing sneaker photos">
+        <Webcam
+          ref={webcamRef}
+          audio={false}
+          videoConstraints={{
+            facingMode: 'environment',
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          }}
+          className="absolute inset-0 w-full h-full object-cover"
+          screenshotFormat="image/jpeg"
+        />
+      </div>
 
       {/* Overlay Layer */}
       <div className="absolute inset-0 flex flex-col">
@@ -173,6 +177,22 @@ export default function CapturePage() {
           />
         </div>
 
+        {/* Manual-Only Mode Banner */}
+        <AnimatePresence>
+          {isManualOnlyMode && (
+            <motion.div
+              className="mx-4 mt-2 px-4 py-3 bg-warning/90 backdrop-blur-sm rounded-lg shadow-lg"
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+            >
+              <p className="text-sm font-medium text-center text-black">
+                Auto-detection unavailable - manual capture enabled
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Center Content */}
         <div className="flex-1 flex flex-col items-center justify-center">
           {/* Guide Overlay */}
@@ -183,15 +203,17 @@ export default function CapturePage() {
             size={200}
           />
 
-          {/* Confidence Ring */}
-          <div className="mt-6">
-            <ConfidenceRing
-              confidence={confidence}
-              isLocked={isLocked}
-              size={100}
-              showPercentage
-            />
-          </div>
+          {/* Confidence Ring - Hidden in manual-only mode */}
+          {!isManualOnlyMode && (
+            <div className="mt-6" role="status" aria-label={`Detection confidence: ${Math.round(confidence * 100)} percent`}>
+              <ConfidenceRing
+                confidence={confidence}
+                isLocked={isLocked}
+                size={100}
+                showPercentage
+              />
+            </div>
+          )}
         </div>
 
         {/* Footer */}
@@ -202,6 +224,7 @@ export default function CapturePage() {
               <motion.h2
                 key={currentAngle.id}
                 className="text-white text-2xl font-semibold mb-2"
+                aria-live="polite"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
@@ -219,6 +242,7 @@ export default function CapturePage() {
             {canManualCapture && (
               <motion.button
                 onClick={manualCapture}
+                aria-label={`Manually capture ${currentAngle.displayName} photo`}
                 className="w-full py-4 bg-surface rounded-xl text-white font-medium"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -229,8 +253,8 @@ export default function CapturePage() {
             )}
           </AnimatePresence>
 
-          {/* Timer hint */}
-          {!canManualCapture && state.secondsOnCurrentAngle > 3 && (
+          {/* Timer hint - Hidden in manual-only mode */}
+          {!isManualOnlyMode && !canManualCapture && state.secondsOnCurrentAngle > 3 && (
             <motion.p
               className="text-center text-text-secondary text-sm"
               initial={{ opacity: 0 }}

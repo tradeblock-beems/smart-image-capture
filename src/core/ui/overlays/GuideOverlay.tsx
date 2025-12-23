@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
+import { DEFAULT_CONFIDENCE_THRESHOLD } from '@/lib/utils';
 
 interface GuideOverlayProps {
   /** Path to the silhouette SVG */
@@ -64,7 +65,7 @@ export function GuideOverlay({
       </motion.div>
 
       {/* Pulse animation when detecting */}
-      {isActive && confidence < 0.75 && (
+      {isActive && confidence < DEFAULT_CONFIDENCE_THRESHOLD && (
         <motion.div
           className="absolute inset-0"
           animate={{ opacity: [0.3, 0.6, 0.3] }}

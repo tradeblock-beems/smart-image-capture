@@ -147,6 +147,7 @@ export default function SuccessPage() {
           <button
             onClick={handleDownload}
             disabled={isDownloading}
+            aria-label={`Download ${captures.length} captured photos`}
             className={`
               w-full py-4 rounded-xl font-semibold text-lg
               ${isDownloading ? 'bg-primary/50' : 'bg-primary hover:bg-primary/90'}
@@ -157,6 +158,7 @@ export default function SuccessPage() {
 
           <button
             onClick={handleStartNew}
+            aria-label="Start a new capture session"
             className="w-full py-4 rounded-xl font-semibold text-lg bg-surface hover:bg-surface/80"
           >
             Start New Session

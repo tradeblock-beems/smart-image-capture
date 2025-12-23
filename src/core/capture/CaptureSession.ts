@@ -30,6 +30,8 @@ export function createInitialSessionState(
     isComplete: false,
     captureState: { status: 'idle' },
     secondsOnCurrentAngle: 0,
+    consecutiveInferenceErrors: 0,
+    isManualOnlyMode: false,
   };
 }
 
@@ -254,6 +256,23 @@ export function captureSessionReducer(
 
     case 'RESET_SESSION':
       return createInitialSessionState(profile);
+
+    case 'INFERENCE_ERROR': {
+      const newErrorCount = state.consecutiveInferenceErrors + 1;
+      const shouldEnterManualMode = newErrorCount >= 5;
+
+      return {
+        ...state,
+        consecutiveInferenceErrors: newErrorCount,
+        isManualOnlyMode: shouldEnterManualMode || state.isManualOnlyMode,
+      };
+    }
+
+    case 'INFERENCE_SUCCESS':
+      return {
+        ...state,
+        consecutiveInferenceErrors: 0,
+      };
 
     default:
       return state;
