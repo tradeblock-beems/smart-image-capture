@@ -45,6 +45,9 @@ yarn-error.log*
 # Training data (large files)
 training-data/
 
+# Keras model files (large - TFJS export is in public/models/)
+models/*.keras
+
 # Python
 __pycache__/
 *.pyc

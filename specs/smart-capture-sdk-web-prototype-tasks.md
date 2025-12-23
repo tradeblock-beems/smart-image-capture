@@ -90,29 +90,36 @@
 
 ## Phase 2: Model Training & Integration
 
+**Phase 1 Implementation Notes:**
+- Training data exists at `training-data/sneaker-training-data/` with 8 folders (box ~598, others ~300 each)
+- PlaceholderAdapter returns random predictions - real model will use TFJSAdapter
+- `src/core/ml/adapters/TFJSAdapter.ts` already has real TFJS loader infrastructure
+- Model config in sneaker profile: `inputSize: [224, 224]`, 8 labels matching folder names
+- Detection config: `confidenceThreshold: 0.75`, `minFramesForCapture: 3`
+
 ### 2.1 Training Data Preprocessing
 | ID | Task | Priority | Est. Complexity | Dependencies |
 |----|------|----------|-----------------|--------------|
-| P2-01 | Create `training/preprocess.py` to convert HEIC/WebP/DNG/AVIF → JPEG | HIGH | MEDIUM | Phase 1 complete |
-| P2-02 | Run preprocessing on all 2,691 images | HIGH | LOW | P2-01 |
-| P2-03 | Create train/validation/test split (80/10/10) | HIGH | LOW | P2-02 |
+| P2-01 | Create `scripts/training/preprocess.py` to convert HEIC → JPEG with pillow-heif | HIGH | MEDIUM | Phase 1 complete |
+| P2-02 | Run preprocessing on all images, verify output count matches input | HIGH | LOW | P2-01 |
+| P2-03 | Create train/validation split (85/15) with stratified sampling | HIGH | LOW | P2-02 |
 
 ### 2.2 Model Training
 | ID | Task | Priority | Est. Complexity | Dependencies |
 |----|------|----------|-----------------|--------------|
-| P2-04 | Create `training/train.py` with MobileNetV3-Small transfer learning | HIGH | HIGH | P2-03 |
-| P2-05 | Train model with data augmentation | HIGH | MEDIUM | P2-04 |
-| P2-06 | Create `training/evaluate.py` for per-class accuracy metrics | MEDIUM | MEDIUM | P2-05 |
-| P2-07 | Evaluate model (target >85% per angle) | HIGH | LOW | P2-06 |
+| P2-04 | Create `scripts/training/train.py` with MobileNetV3-Small transfer learning using TensorFlow | HIGH | HIGH | P2-03 |
+| P2-05 | Train model with data augmentation (rotation, brightness, flip) | HIGH | MEDIUM | P2-04 |
+| P2-06 | Create `scripts/training/evaluate.py` for per-class accuracy and confusion matrix | MEDIUM | MEDIUM | P2-05 |
+| P2-07 | Evaluate model (target >85% per angle, check for class imbalance issues with box) | HIGH | LOW | P2-06 |
 
 ### 2.3 Model Export & Integration
 | ID | Task | Priority | Est. Complexity | Dependencies |
 |----|------|----------|-----------------|--------------|
-| P2-08 | Create `training/export_tfjs.py` to export to TFJS format | HIGH | MEDIUM | P2-07 |
-| P2-09 | Export model to `public/models/sneaker-angles/` | HIGH | LOW | P2-08 |
-| P2-10 | Update TFJSAdapter to load real model | HIGH | LOW | P2-09 |
-| P2-11 | Tune confidence threshold based on real performance | MEDIUM | MEDIUM | P2-10 |
-| P2-12 | Test all 8 angles with real sneakers | HIGH | MEDIUM | P2-11 |
+| P2-08 | Create `scripts/training/export_tfjs.py` to export to TensorFlow.js graph model format | HIGH | MEDIUM | P2-07 |
+| P2-09 | Export model to `public/models/sneaker-angles/model.json` with weight shards | HIGH | LOW | P2-08 |
+| P2-10 | Update sneaker profile to set `usePlaceholder: false` and verify TFJSAdapter loads | HIGH | LOW | P2-09 |
+| P2-11 | Tune confidence threshold in profile based on validation set performance | MEDIUM | MEDIUM | P2-10 |
+| P2-12 | End-to-end test: capture all 8 angles with real sneakers using web app | HIGH | MEDIUM | P2-11 |
 
 ---
 

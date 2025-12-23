@@ -1,0 +1,22 @@
+{
+  "labels": [
+    "top-down",
+    "sole",
+    "heel",
+    "toe",
+    "side-left",
+    "side-right",
+    "size-tag",
+    "box"
+  ],
+  "class_indices": {
+    "top-down": 0,
+    "sole": 1,
+    "heel": 2,
+    "toe": 3,
+    "side-left": 4,
+    "side-right": 5,
+    "size-tag": 6,
+    "box": 7
+  }
+}

@@ -94,9 +94,11 @@ export const sneakerProfile: ObjectProfile = {
   },
 
   detection: {
-    confidenceThreshold: 0.75,
+    // Lower threshold to accommodate model performance
+    // (side angles have ~60% accuracy, but sole/box >85%)
+    confidenceThreshold: 0.55,
     minFramesForCapture: 3,
-    manualCaptureDelay: 7,
+    manualCaptureDelay: 5, // Faster fallback for difficult angles
   },
 
   captureFlow: 'sequential',

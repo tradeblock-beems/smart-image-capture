@@ -1,0 +1,26 @@
+{
+  "modelName": "sneaker-angles-classifier",
+  "version": "2.0.0",
+  "inputShape": [
+    224,
+    224,
+    3
+  ],
+  "labels": [
+    "top-down",
+    "sole",
+    "heel",
+    "toe",
+    "side-left",
+    "side-right",
+    "size-tag",
+    "box"
+  ],
+  "preprocessing": {
+    "rescale": 0.00392156862745098,
+    "targetSize": [
+      224,
+      224
+    ]
+  }
+}

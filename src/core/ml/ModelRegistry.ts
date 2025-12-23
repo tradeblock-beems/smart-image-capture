@@ -105,10 +105,10 @@ class ModelRegistryClass {
 // Singleton instance
 export const ModelRegistry = new ModelRegistryClass();
 
-// Pre-register sneaker model
+// Pre-register sneaker model with trained MobileNetV3-Small
 ModelRegistry.register({
   id: 'sneaker-angles',
-  type: 'placeholder', // Will be 'tfjs' when real model is trained
+  type: 'tfjs', // Real trained model v2 (72% accuracy, 4.4MB)
   path: '/models/sneaker-angles',
   inputSize: [224, 224],
   numClasses: 8,
