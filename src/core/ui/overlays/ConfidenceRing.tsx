@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { getConfidenceColor, clamp } from '@/lib/utils';
 
 interface ConfidenceRingProps {
   /** Current confidence value (0-1) */
@@ -28,18 +29,10 @@ export function ConfidenceRing({
 }: ConfidenceRingProps) {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const progress = Math.min(Math.max(confidence, 0), 1);
+  const progress = clamp(confidence, 0, 1);
   const strokeDashoffset = circumference * (1 - progress);
 
-  // Color interpolation based on confidence
-  const getColor = () => {
-    if (isLocked) return '#34C759'; // Success green
-    if (confidence >= 0.75) return '#34C759'; // High confidence - green
-    if (confidence >= 0.5) return '#FFCC00'; // Medium - yellow
-    return '#007AFF'; // Low - blue
-  };
-
-  const color = getColor();
+  const color = getConfidenceColor(confidence, isLocked);
 
   return (
     <div

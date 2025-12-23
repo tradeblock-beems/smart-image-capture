@@ -54,6 +54,25 @@ export function areRequiredAnglesCaptured(
 }
 
 /**
+ * Extract confidence value from CaptureState
+ * Returns 0 if state doesn't have confidence
+ */
+export function getConfidenceFromState(captureState: CaptureState): number {
+  if (captureState.status === 'detecting' || captureState.status === 'locked') {
+    return captureState.confidence;
+  }
+  return 0;
+}
+
+/**
+ * Check if the session is in active capture mode (detecting or locked)
+ */
+export function isSessionActive(sessionState: CaptureSessionState): boolean {
+  const status = sessionState.captureState.status;
+  return status === 'detecting' || status === 'locked';
+}
+
+/**
  * Capture session reducer
  */
 export function captureSessionReducer(
@@ -126,12 +145,7 @@ export function captureSessionReducer(
 
     case 'EXECUTE_CAPTURE': {
       const currentAngle = getCurrentAngle(state, profile);
-      const confidence =
-        state.captureState.status === 'locked'
-          ? state.captureState.confidence
-          : state.captureState.status === 'detecting'
-          ? state.captureState.confidence
-          : 0;
+      const confidence = getConfidenceFromState(state.captureState);
 
       const capturedImage: CapturedImage = {
         angleId: currentAngle.id,

@@ -3,6 +3,8 @@ export {
   captureSessionReducer,
   getCurrentAngle,
   areRequiredAnglesCaptured,
+  getConfidenceFromState,
+  isSessionActive,
   buildSessionResult,
   initialCaptureState,
 } from './CaptureSession';

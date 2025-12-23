@@ -11,6 +11,8 @@ import {
   createInitialSessionState,
   captureSessionReducer,
   getCurrentAngle,
+  getConfidenceFromState,
+  isSessionActive,
   buildSessionResult,
 } from './CaptureSession';
 import { useInference, InferenceResult } from '../ml';
@@ -92,9 +94,7 @@ export function useCaptureSession({
   const isCapturingRef = useRef(false);
 
   const currentAngle = getCurrentAngle(state, profile);
-  const isActive =
-    state.captureState.status === 'detecting' ||
-    state.captureState.status === 'locked';
+  const isActive = isSessionActive(state);
 
   const canManualCapture =
     isActive && state.secondsOnCurrentAngle >= profile.detection.manualCaptureDelay;
@@ -200,12 +200,7 @@ export function useCaptureSession({
     const imageDataUrl = captureFrame();
 
     if (imageDataUrl) {
-      const confidence =
-        state.captureState.status === 'detecting'
-          ? state.captureState.confidence
-          : state.captureState.status === 'locked'
-          ? state.captureState.confidence
-          : 0;
+      const confidence = getConfidenceFromState(state.captureState);
 
       dispatch({
         type: 'EXECUTE_CAPTURE',

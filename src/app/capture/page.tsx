@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Webcam from 'react-webcam';
 
 import { sneakerProfile } from '@/profiles/sneakers';
-import { useCaptureSession, CapturedImage } from '@/core/capture';
+import { useCaptureSession, CapturedImage, getConfidenceFromState } from '@/core/capture';
 import { ConfidenceRing, GuideOverlay, ProgressBar } from '@/core/ui/overlays';
 import { CaptureFlash, SuccessAnimation } from '@/core/ui/feedback';
 import { useHaptics } from '@/core/hooks';
@@ -107,12 +107,7 @@ export default function CapturePage() {
     return () => cancelAnimationFrame(animationFrameId);
   }, [isActive, modelStatus, processFrame]);
 
-  const confidence =
-    state.captureState.status === 'detecting'
-      ? state.captureState.confidence
-      : state.captureState.status === 'locked'
-      ? state.captureState.confidence
-      : 0;
+  const confidence = getConfidenceFromState(state.captureState);
 
   const isLocked = state.captureState.status === 'locked';
 

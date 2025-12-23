@@ -72,9 +72,15 @@ export function interpolateColor(
 }
 
 /**
- * Get confidence color based on value
+ * Get confidence color based on value and lock state
+ * @param confidence - Confidence value (0-1)
+ * @param isLocked - Whether capture is locked (always returns success color)
  */
-export function getConfidenceColor(confidence: number): string {
+export function getConfidenceColor(
+  confidence: number,
+  isLocked: boolean = false
+): string {
+  if (isLocked) return '#34C759'; // Success green
   if (confidence >= 0.75) return '#34C759'; // Success green
   if (confidence >= 0.5) return '#FFCC00'; // Warning yellow
   return '#007AFF'; // Blue
