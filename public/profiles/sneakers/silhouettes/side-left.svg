@@ -1,0 +1,51 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="guideGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:rgba(255,255,255,0.6)"/>
+      <stop offset="100%" style="stop-color:rgba(255,255,255,0.3)"/>
+    </linearGradient>
+  </defs>
+  <!-- Left side profile (toe pointing right) -->
+  <path
+    d="M25 140
+       L25 130
+       Q30 100 50 85
+       Q70 70 90 60
+       Q110 50 140 50
+       Q165 50 180 65
+       L180 140
+       Q150 150 100 150
+       Q50 150 25 140 Z"
+    fill="none"
+    stroke="url(#guideGradient)"
+    stroke-width="2"
+    stroke-dasharray="8,4"
+  />
+  <!-- Midsole line -->
+  <path
+    d="M30 135 Q100 145 175 135"
+    fill="none"
+    stroke="url(#guideGradient)"
+    stroke-width="1.5"
+    stroke-dasharray="4,4"
+    opacity="0.6"
+  />
+  <!-- Ankle collar -->
+  <path
+    d="M155 55 Q170 45 180 55"
+    fill="none"
+    stroke="url(#guideGradient)"
+    stroke-width="1"
+    stroke-dasharray="3,3"
+    opacity="0.5"
+  />
+  <!-- Direction indicator (arrow pointing right) -->
+  <path
+    d="M15 100 L35 100 M30 95 L35 100 L30 105"
+    fill="none"
+    stroke="rgba(255,255,255,0.4)"
+    stroke-width="1.5"
+  />
+  <!-- Center point -->
+  <circle cx="100" cy="100" r="4" fill="rgba(255,255,255,0.5)"/>
+</svg>

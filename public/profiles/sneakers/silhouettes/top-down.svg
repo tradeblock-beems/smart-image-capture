@@ -1,0 +1,34 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="guideGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:rgba(255,255,255,0.6)"/>
+      <stop offset="100%" style="stop-color:rgba(255,255,255,0.3)"/>
+    </linearGradient>
+  </defs>
+  <!-- Top-down sneaker outline -->
+  <path
+    d="M50 160
+       Q30 140 35 100
+       Q38 60 60 45
+       Q80 30 100 30
+       Q120 30 140 45
+       Q162 60 165 100
+       Q170 140 150 160
+       Q130 175 100 175
+       Q70 175 50 160 Z"
+    fill="none"
+    stroke="url(#guideGradient)"
+    stroke-width="2"
+    stroke-dasharray="8,4"
+  />
+  <!-- Laces area -->
+  <ellipse cx="100" cy="90" rx="25" ry="40"
+    fill="none"
+    stroke="url(#guideGradient)"
+    stroke-width="1.5"
+    stroke-dasharray="4,4"
+    opacity="0.6"
+  />
+  <!-- Center crosshair -->
+  <circle cx="100" cy="100" r="4" fill="rgba(255,255,255,0.5)"/>
+</svg>

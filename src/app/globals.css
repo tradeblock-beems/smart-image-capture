@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #000000;
+  --foreground: #ffffff;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Prevent pull-to-refresh on mobile */
+html, body {
+  overscroll-behavior: none;
+}
+
+/* Safe area for notched devices */
+.safe-area-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Camera video styling */
+.camera-video {
+  object-fit: cover;
+  transform: scaleX(-1); /* Mirror for selfie mode */
+}
+
+.camera-video-environment {
+  object-fit: cover;
+  transform: none; /* No mirror for back camera */
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

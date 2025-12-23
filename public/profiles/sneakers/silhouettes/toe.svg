@@ -1,0 +1,43 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="guideGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:rgba(255,255,255,0.6)"/>
+      <stop offset="100%" style="stop-color:rgba(255,255,255,0.3)"/>
+    </linearGradient>
+  </defs>
+  <!-- Toe box front view -->
+  <path
+    d="M45 170
+       L45 120
+       Q45 70 70 50
+       Q90 35 100 35
+       Q110 35 130 50
+       Q155 70 155 120
+       L155 170
+       Q130 180 100 180
+       Q70 180 45 170 Z"
+    fill="none"
+    stroke="url(#guideGradient)"
+    stroke-width="2"
+    stroke-dasharray="8,4"
+  />
+  <!-- Toe cap curve -->
+  <path
+    d="M55 100 Q100 80 145 100"
+    fill="none"
+    stroke="url(#guideGradient)"
+    stroke-width="1.5"
+    stroke-dasharray="4,4"
+    opacity="0.6"
+  />
+  <!-- Lace area hint -->
+  <ellipse cx="100" cy="55" rx="20" ry="10"
+    fill="none"
+    stroke="url(#guideGradient)"
+    stroke-width="1"
+    stroke-dasharray="3,3"
+    opacity="0.5"
+  />
+  <!-- Center point -->
+  <circle cx="100" cy="110" r="4" fill="rgba(255,255,255,0.5)"/>
+</svg>

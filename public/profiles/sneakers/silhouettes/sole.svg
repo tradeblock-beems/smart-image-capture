@@ -1,0 +1,31 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="guideGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:rgba(255,255,255,0.6)"/>
+      <stop offset="100%" style="stop-color:rgba(255,255,255,0.3)"/>
+    </linearGradient>
+  </defs>
+  <!-- Sole outline -->
+  <path
+    d="M55 170
+       Q35 155 40 100
+       Q43 50 65 35
+       Q85 20 100 20
+       Q115 20 135 35
+       Q157 50 160 100
+       Q165 155 145 170
+       Q125 185 100 185
+       Q75 185 55 170 Z"
+    fill="none"
+    stroke="url(#guideGradient)"
+    stroke-width="2"
+    stroke-dasharray="8,4"
+  />
+  <!-- Tread pattern hints -->
+  <line x1="70" y1="60" x2="130" y2="60" stroke="url(#guideGradient)" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
+  <line x1="65" y1="90" x2="135" y2="90" stroke="url(#guideGradient)" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
+  <line x1="60" y1="120" x2="140" y2="120" stroke="url(#guideGradient)" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
+  <line x1="65" y1="150" x2="135" y2="150" stroke="url(#guideGradient)" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
+  <!-- Center point -->
+  <circle cx="100" cy="100" r="4" fill="rgba(255,255,255,0.5)"/>
+</svg>

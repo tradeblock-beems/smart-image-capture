@@ -1,0 +1,43 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="guideGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:rgba(255,255,255,0.6)"/>
+      <stop offset="100%" style="stop-color:rgba(255,255,255,0.3)"/>
+    </linearGradient>
+  </defs>
+  <!-- Heel view outline -->
+  <path
+    d="M50 170
+       L50 100
+       Q50 50 70 35
+       Q90 20 100 20
+       Q110 20 130 35
+       Q150 50 150 100
+       L150 170
+       Q130 180 100 180
+       Q70 180 50 170 Z"
+    fill="none"
+    stroke="url(#guideGradient)"
+    stroke-width="2"
+    stroke-dasharray="8,4"
+  />
+  <!-- Heel counter detail -->
+  <path
+    d="M60 140 Q100 130 140 140"
+    fill="none"
+    stroke="url(#guideGradient)"
+    stroke-width="1.5"
+    stroke-dasharray="4,4"
+    opacity="0.6"
+  />
+  <!-- Pull tab hint -->
+  <rect x="85" y="25" width="30" height="15" rx="3"
+    fill="none"
+    stroke="url(#guideGradient)"
+    stroke-width="1"
+    stroke-dasharray="3,3"
+    opacity="0.5"
+  />
+  <!-- Center point -->
+  <circle cx="100" cy="100" r="4" fill="rgba(255,255,255,0.5)"/>
+</svg>
