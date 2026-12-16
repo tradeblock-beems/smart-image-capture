@@ -1,0 +1,6 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="rgba(255,255,255,0.12)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  <style>*{vector-effect:non-scaling-stroke}</style>
+  <!-- Inner sides: both shoes on their sides, soles touching, toes up -->
+  <g transform="translate(-19.6 0) scale(1.2 1)"><path d="M97 16 C88 12 78 18 74 30 C68 50 58 70 48 92 L36 118 C30 126 24 132 24 142 C24 150 28 156 34 160 C40 166 40 176 46 182 C60 188 84 188 97 184 Z"/><g fill="none" stroke-opacity="0.55" stroke-width="2"><path d="M88 20 V182"/><path d="M70 36 Q62 34 58 44"/><path d="M52 96 L66 110 M46 108 L60 122"/></g></g>
+  <g transform="translate(200 0) scale(-1 1)"><g transform="translate(-19.6 0) scale(1.2 1)"><path d="M97 16 C88 12 78 18 74 30 C68 50 58 70 48 92 L36 118 C30 126 24 132 24 142 C24 150 28 156 34 160 C40 166 40 176 46 182 C60 188 84 188 97 184 Z"/><g fill="none" stroke-opacity="0.55" stroke-width="2"><path d="M88 20 V182"/><path d="M70 36 Q62 34 58 44"/><path d="M52 96 L66 110 M46 108 L60 122"/></g></g></g>
+</svg>

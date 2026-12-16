@@ -1,43 +1,6 @@
-<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="guideGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:rgba(255,255,255,0.6)"/>
-      <stop offset="100%" style="stop-color:rgba(255,255,255,0.3)"/>
-    </linearGradient>
-  </defs>
-  <!-- Heel view outline -->
-  <path
-    d="M50 170
-       L50 100
-       Q50 50 70 35
-       Q90 20 100 20
-       Q110 20 130 35
-       Q150 50 150 100
-       L150 170
-       Q130 180 100 180
-       Q70 180 50 170 Z"
-    fill="none"
-    stroke="url(#guideGradient)"
-    stroke-width="2"
-    stroke-dasharray="8,4"
-  />
-  <!-- Heel counter detail -->
-  <path
-    d="M60 140 Q100 130 140 140"
-    fill="none"
-    stroke="url(#guideGradient)"
-    stroke-width="1.5"
-    stroke-dasharray="4,4"
-    opacity="0.6"
-  />
-  <!-- Pull tab hint -->
-  <rect x="85" y="25" width="30" height="15" rx="3"
-    fill="none"
-    stroke="url(#guideGradient)"
-    stroke-width="1"
-    stroke-dasharray="3,3"
-    opacity="0.5"
-  />
-  <!-- Center point -->
-  <circle cx="100" cy="100" r="4" fill="rgba(255,255,255,0.5)"/>
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="rgba(255,255,255,0.12)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  <style>*{vector-effect:non-scaling-stroke}</style>
+  <!-- Back: both heels side by side, camera level -->
+  <g id="shoe"><path d="M24 180 Q12 180 12 168 L14 118 C15 96 17 80 20 68 Q36 61 44 57 Q53 49 62 57 Q70 61 86 68 C89 80 91 96 92 118 L94 168 Q94 180 82 180 Z"/><g fill="none" stroke-opacity="0.55" stroke-width="2"><path d="M13 152 H93"/><path d="M53 53 V92"/><path d="M28 108 Q53 94 78 108"/></g></g>
+  <use href="#shoe" transform="translate(200 0) scale(-1 1)"/>
 </svg>

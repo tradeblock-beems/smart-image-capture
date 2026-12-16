@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { requestMotionPermission } from '@/core/camera';
 
 export default function LandingPage() {
   const router = useRouter();
@@ -12,6 +13,10 @@ export default function LandingPage() {
   const handleGetStarted = useCallback(async () => {
     setIsLoading(true);
     setPermissionDenied(false);
+
+    // Motion access (iOS prompt) must be requested synchronously in the tap,
+    // before any await; denial just means no auto-rotate
+    void requestMotionPermission();
 
     try {
       // Request camera permission
@@ -91,7 +96,7 @@ export default function LandingPage() {
         >
           {[
             { icon: '✨', text: 'AI-powered angle detection' },
-            { icon: '📸', text: '7 essential angles captured' },
+            { icon: '📸', text: '7 essential photos + 2 optional box shots' },
             { icon: '⚡', text: 'Auto-capture when aligned' },
           ].map((feature, index) => (
             <li

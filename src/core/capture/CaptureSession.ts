@@ -10,7 +10,7 @@ import {
   CaptureSessionAction,
   CaptureSessionResult,
 } from './types';
-import { ObjectProfile, AngleDefinition } from '../../profiles/types';
+import { ObjectProfile, AngleDefinition, AngleDetectionConfig } from '../../profiles/types';
 
 /**
  * Initial capture state
@@ -32,6 +32,36 @@ export function createInitialSessionState(
     secondsOnCurrentAngle: 0,
     consecutiveInferenceErrors: 0,
     isManualOnlyMode: false,
+    awaitingRearm: false,
+    rearmFramesBelow: 0,
+  };
+}
+
+/**
+ * Whether moving from one angle to the next needs a re-arm: they share a model
+ * class, so the subject still in view could be captured again as the next angle
+ */
+export function needsRearm(previous: AngleDefinition, next: AngleDefinition): boolean {
+  return next.detection.classIndices.some((i) => previous.detection.classIndices.includes(i));
+}
+
+/**
+ * State for moving to another angle (fresh detection, timers reset)
+ */
+function enterAngle(
+  state: CaptureSessionState,
+  profile: ObjectProfile,
+  index: number,
+  awaitingRearm: boolean
+): CaptureSessionState {
+  return {
+    ...state,
+    currentAngleIndex: index,
+    captureState: { status: 'detecting', confidence: 0, framesAtThreshold: 0 },
+    secondsOnCurrentAngle: 0,
+    consecutiveInferenceErrors: 0, // Reset per-angle error tracking
+    awaitingRearm,
+    rearmFramesBelow: 0,
   };
 }
 
@@ -67,6 +97,45 @@ export function getConfidenceFromState(captureState: CaptureState): number {
 }
 
 /**
+ * Hold countdown progress while locked on target, or null when not holding.
+ * `now` must use the same clock as UPDATE_DETECTION timestamps (performance.now()).
+ */
+export function getHoldProgress(
+  captureState: CaptureState,
+  now: number,
+  profile: ObjectProfile
+): { progress: number; secondsLeft: number } | null {
+  if (captureState.status !== 'locked') return null;
+  const holdMs = profile.detection.holdDuration * 1000;
+  const elapsed = Math.max(0, now - captureState.holdStartedAt);
+  return {
+    progress: Math.min(1, elapsed / holdMs),
+    secondsLeft: Math.max(0, Math.ceil((holdMs - elapsed) / 1000)),
+  };
+}
+
+/**
+ * Score for an angle from per-orientation probabilities: the angle's classes are
+ * summed, then the best orientation wins. 0 for no input.
+ */
+export function getAngleScore(
+  probabilitiesByRotation: number[][],
+  detection: AngleDetectionConfig
+): number {
+  return probabilitiesByRotation.reduce(
+    (best, p) => Math.max(best, detection.classIndices.reduce((sum, i) => sum + (p[i] ?? 0), 0)),
+    0
+  );
+}
+
+/**
+ * Score bar for an angle: its own override, else the profile default
+ */
+export function getAngleThreshold(angle: AngleDefinition, profile: ObjectProfile): number {
+  return angle.detection.confidenceThreshold ?? profile.detection.confidenceThreshold;
+}
+
+/**
  * Check if the session is in active capture mode (detecting or locked)
  */
 export function isSessionActive(sessionState: CaptureSessionState): boolean {
@@ -90,60 +159,60 @@ export function captureSessionReducer(
       };
 
     case 'UPDATE_DETECTION': {
-      const threshold = profile.detection.confidenceThreshold;
+      const { minFramesForCapture } = profile.detection;
       const currentState = state.captureState;
+      const atThreshold = action.confidence >= getAngleThreshold(getCurrentAngle(state, profile), profile);
 
-      if (currentState.status !== 'detecting' && currentState.status !== 'locked') {
+      if (currentState.status === 'locked') {
+        // Holding: brief dips are tolerated; a sustained drop cancels the hold
+        const framesBelow = atThreshold ? 0 : currentState.framesBelow + 1;
+        if (framesBelow >= minFramesForCapture) {
+          return {
+            ...state,
+            captureState: { status: 'detecting', confidence: action.confidence, framesAtThreshold: 0 },
+          };
+        }
+        return {
+          ...state,
+          captureState: { ...currentState, confidence: action.confidence, framesBelow },
+        };
+      }
+
+      if (currentState.status !== 'detecting') {
         return state;
       }
 
-      if (action.confidence >= threshold) {
-        const framesAtThreshold =
-          currentState.status === 'detecting'
-            ? currentState.framesAtThreshold + 1
-            : currentState.status === 'locked'
-            ? profile.detection.minFramesForCapture
-            : 1;
+      if (state.awaitingRearm) {
+        // Same subject as the previous angle may still be in view: wait for the
+        // score to drop before a hold can start
+        const rearmFramesBelow = atThreshold ? 0 : state.rearmFramesBelow + 1;
+        return {
+          ...state,
+          awaitingRearm: rearmFramesBelow < minFramesForCapture,
+          rearmFramesBelow,
+          captureState: { status: 'detecting', confidence: action.confidence, framesAtThreshold: 0 },
+        };
+      }
 
-        if (framesAtThreshold >= profile.detection.minFramesForCapture) {
-          return {
-            ...state,
-            captureState: { status: 'locked', confidence: action.confidence },
-          };
-        }
-
+      const framesAtThreshold = atThreshold ? currentState.framesAtThreshold + 1 : 0;
+      if (framesAtThreshold >= minFramesForCapture) {
+        // Start the hold countdown; capture fires after holdDuration
         return {
           ...state,
           captureState: {
-            status: 'detecting',
+            status: 'locked',
             confidence: action.confidence,
-            framesAtThreshold,
+            holdStartedAt: action.timestamp,
+            framesBelow: 0,
           },
         };
       }
 
-      // Confidence dropped below threshold
       return {
         ...state,
-        captureState: {
-          status: 'detecting',
-          confidence: action.confidence,
-          framesAtThreshold: 0,
-        },
+        captureState: { status: 'detecting', confidence: action.confidence, framesAtThreshold },
       };
     }
-
-    case 'LOCK_CAPTURE':
-      if (state.captureState.status !== 'detecting') {
-        return state;
-      }
-      return {
-        ...state,
-        captureState: {
-          status: 'locked',
-          confidence: state.captureState.confidence,
-        },
-      };
 
     case 'EXECUTE_CAPTURE': {
       const currentAngle = getCurrentAngle(state, profile);
@@ -168,14 +237,8 @@ export function captureSessionReducer(
     }
 
     case 'NEXT_ANGLE': {
+      // The flow walks every angle; optional ones are skipped, not bypassed
       const nextIndex = state.currentAngleIndex + 1;
-      const isComplete =
-        nextIndex >= profile.angles.length ||
-        areRequiredAnglesCaptured(
-          { ...state, currentAngleIndex: nextIndex },
-          profile
-        );
-
       if (nextIndex >= profile.angles.length) {
         return {
           ...state,
@@ -184,14 +247,12 @@ export function captureSessionReducer(
         };
       }
 
-      return {
-        ...state,
-        currentAngleIndex: nextIndex,
-        isComplete,
-        captureState: { status: 'detecting', confidence: 0, framesAtThreshold: 0 },
-        secondsOnCurrentAngle: 0,
-        consecutiveInferenceErrors: 0, // Reset per-angle error tracking
-      };
+      return enterAngle(
+        state,
+        profile,
+        nextIndex,
+        needsRearm(profile.angles[state.currentAngleIndex], profile.angles[nextIndex])
+      );
     }
 
     case 'RETAKE_ANGLE': {
@@ -211,6 +272,8 @@ export function captureSessionReducer(
         captureState: { status: 'detecting', confidence: 0, framesAtThreshold: 0 },
         secondsOnCurrentAngle: 0,
         consecutiveInferenceErrors: 0, // Reset per-angle error tracking
+        awaitingRearm: false,
+        rearmFramesBelow: 0,
       };
     }
 
@@ -231,25 +294,18 @@ export function captureSessionReducer(
         };
       }
 
-      return {
-        ...state,
-        currentAngleIndex: nextIndex,
-        captureState: { status: 'detecting', confidence: 0, framesAtThreshold: 0 },
-        secondsOnCurrentAngle: 0,
-        consecutiveInferenceErrors: 0, // Reset per-angle error tracking
-      };
+      return enterAngle(
+        state,
+        profile,
+        nextIndex,
+        needsRearm(currentAngle, profile.angles[nextIndex])
+      );
     }
 
     case 'GO_BACK': {
       if (state.currentAngleIndex === 0) return state;
 
-      return {
-        ...state,
-        currentAngleIndex: state.currentAngleIndex - 1,
-        captureState: { status: 'detecting', confidence: 0, framesAtThreshold: 0 },
-        secondsOnCurrentAngle: 0,
-        consecutiveInferenceErrors: 0, // Reset per-angle error tracking
-      };
+      return enterAngle(state, profile, state.currentAngleIndex - 1, false);
     }
 
     case 'TICK_TIMER':
@@ -278,6 +334,19 @@ export function captureSessionReducer(
       return {
         ...state,
         consecutiveInferenceErrors: 0,
+      };
+
+    case 'CANCEL_HOLD':
+      // e.g. the phone rotated mid-countdown: the user re-frames, then holds again
+      return state.captureState.status === 'locked'
+        ? { ...state, captureState: { status: 'detecting', confidence: 0, framesAtThreshold: 0 } }
+        : state;
+
+    case 'ENTER_MANUAL_ONLY':
+      // Used when the model fails to load; permanent for the session like above
+      return {
+        ...state,
+        isManualOnlyMode: true,
       };
 
     default:

@@ -6,7 +6,14 @@ export {
   addCapture,
   removeCapture,
   downloadCaptures,
+  getNotes,
+  saveNotes,
+  RUN_NOTE_KEY,
 } from './storage';
+export type { CaptureNotes } from './storage';
+
+export { buildTestRunZip, measureCaptures, shareOrDownload } from './testRun';
+export type { ImageSizes, FinalPhoto } from './testRun';
 
 export {
   formatDate,
@@ -15,7 +22,6 @@ export {
   lerp,
   hexToRgb,
   interpolateColor,
-  getConfidenceColor,
   debounce,
   throttle,
   isMobile,

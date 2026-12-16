@@ -5,12 +5,19 @@
 
 /**
  * Capture state machine states
- * IDLE → DETECTING → LOCKED → CAPTURING → CAPTURED
+ * IDLE → DETECTING → LOCKED (holding, countdown) → CAPTURING → CAPTURED
  */
 export type CaptureState =
   | { status: 'idle' }
   | { status: 'detecting'; confidence: number; framesAtThreshold: number }
-  | { status: 'locked'; confidence: number }
+  | {
+      status: 'locked';
+      confidence: number;
+      /** performance.now() when the hold started */
+      holdStartedAt: number;
+      /** Consecutive frames below threshold during the hold */
+      framesBelow: number;
+    }
   | { status: 'capturing' }
   | { status: 'captured'; imageData: string };
 
@@ -32,6 +39,13 @@ export interface CaptureSessionState {
   consecutiveInferenceErrors: number;
   /** Whether in manual-only mode (ML inference disabled) */
   isManualOnlyMode: boolean;
+  /**
+   * The current angle shares model classes with the previous one, so auto-capture
+   * waits until the score drops (subject moved, flipped or turned) before it can lock
+   */
+  awaitingRearm: boolean;
+  /** Consecutive frames below the bar while awaiting re-arm */
+  rearmFramesBelow: number;
 }
 
 /** Data for a single captured image */
@@ -46,13 +60,24 @@ export interface CapturedImage {
   wasManual: boolean;
   /** When the capture occurred */
   timestamp: Date;
+  /** Clockwise rotation applied at save from the motion sensor (0 = none) */
+  autoRotated?: 0 | 90 | 180 | 270;
+  /** Raw device orientation at capture (degrees), for tuning auto-rotate */
+  orientationReading?: { beta: number; gamma: number } | null;
+  /** Camera stream size at capture ("1920x1080"), for diagnosing resolution */
+  sourceSize?: string;
+  /** Blank (black/uniform/undrawn) frames skipped on this angle before capture */
+  blankFramesSkipped?: number;
+  /** Whether any skipped frame was undrawn (alpha 0) rather than truly dark */
+  blankAlphaZero?: boolean;
+  /** Camera track label/settings and available cameras, for diagnosing lens switching */
+  cameraInfo?: string;
 }
 
 /** Actions that can be dispatched to the capture session */
 export type CaptureSessionAction =
   | { type: 'START_SESSION' }
-  | { type: 'UPDATE_DETECTION'; confidence: number }
-  | { type: 'LOCK_CAPTURE' }
+  | { type: 'UPDATE_DETECTION'; confidence: number; timestamp: number }
   | { type: 'EXECUTE_CAPTURE'; imageDataUrl: string; wasManual: boolean }
   | { type: 'NEXT_ANGLE' }
   | { type: 'RETAKE_ANGLE'; angleId: string }
@@ -61,7 +86,9 @@ export type CaptureSessionAction =
   | { type: 'TICK_TIMER' }
   | { type: 'RESET_SESSION' }
   | { type: 'INFERENCE_ERROR' }
-  | { type: 'INFERENCE_SUCCESS' };
+  | { type: 'INFERENCE_SUCCESS' }
+  | { type: 'ENTER_MANUAL_ONLY' }
+  | { type: 'CANCEL_HOLD' };
 
 /** Session completion result */
 export interface CaptureSessionResult {

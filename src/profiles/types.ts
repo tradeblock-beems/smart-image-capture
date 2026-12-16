@@ -42,8 +42,12 @@ export interface AngleDefinition {
 export interface AngleDetectionConfig {
   /** Detection method type */
   type: 'classification';
-  /** Index in model output array for this angle */
-  classIndex: number;
+  /** Model classes that count as this angle; their probabilities are summed */
+  classIndices: number[];
+  /** Extra clockwise rotations of the frame to classify; score = max over upright + these */
+  testRotations?: Array<90 | 270>;
+  /** Overrides DetectionConfig.confidenceThreshold for this angle */
+  confidenceThreshold?: number;
 }
 
 export interface ModelConfig {
@@ -60,8 +64,10 @@ export interface ModelConfig {
 export interface DetectionConfig {
   /** Minimum confidence (0-1) to trigger capture */
   confidenceThreshold: number;
-  /** Consecutive frames needed at threshold before capture */
+  /** Consecutive frames at threshold to start the hold (and below it to cancel the hold) */
   minFramesForCapture: number;
+  /** Seconds the user must hold on target before auto-capture */
+  holdDuration: number;
   /** Seconds before manual capture button appears */
   manualCaptureDelay: number;
 }

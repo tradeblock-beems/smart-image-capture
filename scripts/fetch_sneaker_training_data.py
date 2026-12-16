@@ -29,7 +29,7 @@ GRAPHQL_API_KEY = os.getenv("GRAPHQL_API_KEY")
 BASE_MEDIA_URL = "https://media.tradeblock.us/"
 
 # Output directory
-OUTPUT_DIR = Path("/Users/AstroLab/Desktop/code-projects/smart-image-capture/training-data/sneaker-training-data")
+OUTPUT_DIR = Path("/Users/AstroLab/Developer/code-projects/smart-image-capture/training-data/sneaker-training-data")
 
 # Mapping from database type values to training folder names
 TYPE_TO_FOLDER = {

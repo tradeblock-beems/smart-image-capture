@@ -108,7 +108,7 @@ export const ModelRegistry = new ModelRegistryClass();
 // Pre-register sneaker model with trained MobileNetV3-Small
 ModelRegistry.register({
   id: 'sneaker-angles',
-  type: 'tfjs', // Real trained model v2 (72% accuracy, 4.4MB)
+  type: 'tfjs', // Real trained model v2 (MobileNetV3-Small); see SMARTCAPTURE_SOUL_DOCUMENT.md for measured results
   path: '/models/sneaker-angles',
   inputSize: [224, 224],
   numClasses: 8,

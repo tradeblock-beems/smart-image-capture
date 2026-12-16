@@ -27,8 +27,8 @@ interface UseInferenceReturn {
   status: ModelStatus;
   /** Load the model */
   loadModel: () => Promise<void>;
-  /** Run inference on an image */
-  predict: (imageData: ImageData) => Promise<InferenceResult | null>;
+  /** Run inference on an image, plus optional clockwise-rotated copies */
+  predict: (imageData: ImageData, rotations?: Array<90 | 270>) => Promise<InferenceResult | null>;
   /** Dispose of the model */
   dispose: () => void;
 }
@@ -77,7 +77,7 @@ export function useInference({
   }, [effectiveType, inputSize, labels.length, modelPath, status.status]);
 
   const predict = useCallback(
-    async (imageData: ImageData): Promise<InferenceResult | null> => {
+    async (imageData: ImageData, rotations?: Array<90 | 270>): Promise<InferenceResult | null> => {
       const adapter = adapterRef.current;
       if (!adapter || !adapter.isReady) {
         return null;
@@ -86,7 +86,8 @@ export function useInference({
       const startTime = performance.now();
 
       try {
-        const probabilities = await adapter.predict(imageData);
+        const probabilitiesByRotation = await adapter.predict(imageData, rotations);
+        const probabilities = probabilitiesByRotation[0];
 
         // Build predictions array
         const predictions: ClassPrediction[] = probabilities.map(
@@ -108,6 +109,7 @@ export function useInference({
           predictions,
           inferenceTime,
           topPrediction: sortedPredictions[0],
+          probabilitiesByRotation,
         };
       } catch (error) {
         console.error('Inference error:', error);

@@ -1,0 +1,12 @@
+# Belt-and-braces with .gitignore: real users' photos must never upload to Railway (SC3)
+/training-data/
+/models/
+# Not needed at runtime; keep business docs and secrets out of the build context
+.env*
+/knowledge-blocks/
+/basic_capabilities/
+/spec-docs-examples/
+/docs/
+/specs/
+/scripts/
+/test-captures/

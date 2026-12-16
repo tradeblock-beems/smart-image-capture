@@ -52,3 +52,6 @@ models/*.keras
 __pycache__/
 *.pyc
 *.pyo
+
+# Device test runs (photos + notes exported from the review screen)
+test-captures/

@@ -22,5 +22,7 @@
       224,
       224
     ]
-  }
+  },
+  "format": "tfjs-graph-model",
+  "source": "models/sneaker_angles_model_v2.keras via keras.Model.export (SavedModel) + tensorflowjs_converter 4.22.0, fp32, 2026-12-04"
 }

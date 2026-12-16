@@ -6,6 +6,13 @@ export {
   prepareFrameForModel,
   imageDataToDataUrl,
   dataUrlToImageData,
+  rotateDataUrlClockwise,
+  rotateImageData,
+  isBlankFrame,
   centerCropToSquare,
   getCenterCropCoordinates,
+  getCoverSourceRect,
+  captureVideoRegion,
 } from './frameUtils';
+export { requestMotionPermission, rotationFromEuler, useDeviceRotation } from './deviceOrientation';
+export type { QuarterTurn } from './deviceOrientation';

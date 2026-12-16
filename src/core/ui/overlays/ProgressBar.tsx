@@ -64,7 +64,7 @@ export function ProgressBar({
       </div>
 
       {/* Captured count */}
-      <span className="text-text-secondary text-sm min-w-[48px] text-right">
+      <span className="text-text-secondary text-sm min-w-[48px] text-right landscape:hidden">
         {capturedAngles.length}/{totalAngles}
       </span>
     </div>

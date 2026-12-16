@@ -11,6 +11,8 @@ export interface InferenceResult {
   inferenceTime: number;
   /** Top predicted class */
   topPrediction: ClassPrediction;
+  /** Probabilities per orientation: upright first, then each requested rotation */
+  probabilitiesByRotation: number[][];
 }
 
 /** Single class prediction */
@@ -29,8 +31,11 @@ export interface ModelAdapter {
   isReady: boolean;
   /** Load the model from the given path */
   load(modelPath: string): Promise<void>;
-  /** Run inference on image data */
-  predict(imageData: ImageData): Promise<number[]>;
+  /**
+   * Run inference on image data, plus optional clockwise-rotated copies.
+   * Returns one probability vector per orientation: upright, then each rotation.
+   */
+  predict(imageData: ImageData, rotations?: Array<90 | 270>): Promise<number[][]>;
   /** Dispose of the model and free memory */
   dispose(): void;
 }

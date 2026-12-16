@@ -1,6 +1,9 @@
 import { ObjectProfile } from '../types';
 
-/** Sneaker angle class labels - order matches model output */
+/**
+ * Model class labels - order matches model output. These are the model's names
+ * (not the capture steps' ids); don't rename them, labels.json depends on it.
+ */
 export const SNEAKER_ANGLE_LABELS = [
   'top-down',
   'sole',
@@ -22,67 +25,94 @@ export const sneakerProfile: ObjectProfile = {
   angles: [
     {
       id: 'top-down',
-      displayName: 'Top View',
-      description: 'Looking down at the shoe from above',
-      detection: { type: 'classification', classIndex: 0 },
+      displayName: 'Top down',
+      description: 'Both shoes from above, toes pointing up',
+      detection: { type: 'classification', classIndices: [0] },
       guideSvg: '/profiles/sneakers/silhouettes/top-down.svg',
-      guideInstructions: 'Hold the shoe flat and point your camera straight down',
+      guideInstructions: 'Both shoes side by side, toes pointing up. Camera straight down.',
     },
     {
       id: 'sole',
-      displayName: 'Sole',
-      description: 'Bottom of the shoe showing the outsole',
-      detection: { type: 'classification', classIndex: 1 },
+      displayName: 'Sole (Bottoms)',
+      description: 'Both outsoles, toes pointing down',
+      detection: { type: 'classification', classIndices: [1] },
       guideSvg: '/profiles/sneakers/silhouettes/sole.svg',
-      guideInstructions: 'Flip the shoe over to show the bottom',
+      guideInstructions: 'Flip both shoes over, toes pointing down. Camera straight down.',
     },
     {
       id: 'heel',
-      displayName: 'Heel',
-      description: 'Back of the shoe showing the heel counter',
-      detection: { type: 'classification', classIndex: 2 },
+      displayName: 'Heel (Back)',
+      description: 'Both heels side by side',
+      detection: { type: 'classification', classIndices: [2] },
       guideSvg: '/profiles/sneakers/silhouettes/heel.svg',
-      guideInstructions: 'Position the camera behind the shoe',
+      guideInstructions: 'Both heels side by side. Camera level with the heels.',
     },
     {
       id: 'toe',
-      displayName: 'Toe Box',
-      description: 'Front of the shoe showing the toe area',
-      detection: { type: 'classification', classIndex: 3 },
+      displayName: 'Toe box (Front)',
+      description: 'Both toe boxes side by side',
+      detection: {
+        type: 'classification',
+        classIndices: [3],
+        // Toe training images were largely fed sideways (EXIF ignored), so the
+        // model scores upright toe boxes low; also classify rotated copies
+        testRotations: [90, 270],
+      },
       guideSvg: '/profiles/sneakers/silhouettes/toe.svg',
-      guideInstructions: 'Position the camera in front of the shoe',
+      guideInstructions: 'Both toes side by side. Camera level with the toes.',
     },
     {
-      id: 'side-left',
-      displayName: 'Left Side',
-      description: 'Left side profile of the shoe',
-      detection: { type: 'classification', classIndex: 4 },
-      guideSvg: '/profiles/sneakers/silhouettes/side-left.svg',
-      guideInstructions: 'Show the left side with toe pointing right',
+      id: 'outer-sides',
+      displayName: 'Outer sides',
+      description: 'Both shoes on their sides, soles touching, outer sides up',
+      detection: {
+        type: 'classification',
+        // The model can't tell inner from outer sides apart; accept any side view
+        classIndices: [4, 5],
+      },
+      guideSvg: '/profiles/sneakers/silhouettes/outer-sides.svg',
+      guideInstructions: 'Lay both shoes on their sides, soles touching, outer sides up, toes up. Camera straight down.',
     },
     {
-      id: 'side-right',
-      displayName: 'Right Side',
-      description: 'Right side profile of the shoe',
-      detection: { type: 'classification', classIndex: 5 },
-      guideSvg: '/profiles/sneakers/silhouettes/side-right.svg',
-      guideInstructions: 'Show the right side with toe pointing left',
+      id: 'inner-sides',
+      displayName: 'Inner sides',
+      description: 'Both shoes on their sides, soles touching, inner sides up',
+      detection: {
+        type: 'classification',
+        // Same classes as outer sides: re-arm keeps it from re-capturing that photo
+        classIndices: [4, 5],
+      },
+      guideSvg: '/profiles/sneakers/silhouettes/inner-sides.svg',
+      guideInstructions: 'Lay both shoes on their sides, soles touching, inner sides up, toes up. Camera straight down.',
     },
     {
       id: 'size-tag',
-      displayName: 'Size Tag',
-      description: 'Inside size label on the tongue or interior',
-      detection: { type: 'classification', classIndex: 6 },
+      displayName: 'Size label',
+      description: 'Size label inside the shoe',
+      detection: {
+        type: 'classification',
+        classIndices: [6],
+        // Stricter bar: the countdown started on shoe interiors without the label in view
+        confidenceThreshold: 0.8,
+      },
       guideSvg: '/profiles/sneakers/silhouettes/size-tag.svg',
-      guideInstructions: 'Open the shoe and capture the size tag',
+      guideInstructions: 'Point the camera at the size label inside the shoe.',
     },
     {
-      id: 'box',
-      displayName: 'Box',
-      description: 'Shoe box with visible label',
-      detection: { type: 'classification', classIndex: 7 },
-      guideSvg: '/profiles/sneakers/silhouettes/box.svg',
-      guideInstructions: 'Capture the shoe box label',
+      id: 'box-front',
+      displayName: 'Shoe box front',
+      description: 'The end of the shoe box with the label',
+      detection: { type: 'classification', classIndices: [7] },
+      guideSvg: '/profiles/sneakers/silhouettes/box-front.svg',
+      guideInstructions: 'The end of the box with the label.',
+    },
+    {
+      id: 'box-back',
+      displayName: 'Shoe box back',
+      description: 'The opposite end of the shoe box',
+      detection: { type: 'classification', classIndices: [7] },
+      guideSvg: '/profiles/sneakers/silhouettes/box-back.svg',
+      guideInstructions: 'The opposite end of the box.',
     },
   ],
 
@@ -94,10 +124,11 @@ export const sneakerProfile: ObjectProfile = {
   },
 
   detection: {
-    // Lower threshold to accommodate model performance
-    // (side angles have ~60% accuracy, but sole/box >85%)
+    // Default score bar; angles can override it (see size-tag).
+    // Offline evidence: specs/feat-recognition-tuning-round1.md
     confidenceThreshold: 0.55,
     minFramesForCapture: 3,
+    holdDuration: 3, // Countdown so users can finish framing before capture
     manualCaptureDelay: 5, // Faster fallback for difficult angles
   },
 
@@ -108,12 +139,12 @@ export const sneakerProfile: ObjectProfile = {
     'sole',
     'heel',
     'toe',
-    'side-left',
-    'side-right',
+    'outer-sides',
+    'inner-sides',
     'size-tag',
   ],
 
-  optionalAngles: ['box'],
+  optionalAngles: ['box-front', 'box-back'],
 
   ui: {
     overlays: {
@@ -121,10 +152,11 @@ export const sneakerProfile: ObjectProfile = {
       'sole': '/profiles/sneakers/silhouettes/sole.svg',
       'heel': '/profiles/sneakers/silhouettes/heel.svg',
       'toe': '/profiles/sneakers/silhouettes/toe.svg',
-      'side-left': '/profiles/sneakers/silhouettes/side-left.svg',
-      'side-right': '/profiles/sneakers/silhouettes/side-right.svg',
+      'outer-sides': '/profiles/sneakers/silhouettes/outer-sides.svg',
+      'inner-sides': '/profiles/sneakers/silhouettes/inner-sides.svg',
       'size-tag': '/profiles/sneakers/silhouettes/size-tag.svg',
-      'box': '/profiles/sneakers/silhouettes/box.svg',
+      'box-front': '/profiles/sneakers/silhouettes/box-front.svg',
+      'box-back': '/profiles/sneakers/silhouettes/box-back.svg',
     },
   },
 };

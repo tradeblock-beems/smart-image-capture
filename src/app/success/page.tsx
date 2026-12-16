@@ -6,7 +6,8 @@ import { motion } from 'framer-motion';
 
 import { CapturedImage } from '@/core/capture';
 import { CelebrationAnimation } from '@/core/ui/feedback';
-import { getCaptures, clearCaptures, downloadCaptures } from '@/lib/storage';
+import { getCaptures, clearCaptures, downloadCaptures, getTouchUpState, isTouchedUp } from '@/lib/storage';
+import { renderTouchUp } from '@/lib/touchUp';
 
 export default function SuccessPage() {
   const router = useRouter();
@@ -30,7 +31,19 @@ export default function SuccessPage() {
   const handleDownload = async () => {
     setIsDownloading(true);
     try {
-      await downloadCaptures(captures);
+      // Download the versions the user kept: touched up where it's on
+      const touchUp = getTouchUpState();
+      const finals = await Promise.all(
+        captures.map(async (c) => {
+          if (!isTouchedUp(touchUp, c.angleId)) return c;
+          try {
+            return { ...c, imageDataUrl: (await renderTouchUp(c)).dataUrl };
+          } catch {
+            return c;
+          }
+        })
+      );
+      await downloadCaptures(finals);
     } finally {
       setIsDownloading(false);
     }
@@ -40,14 +53,6 @@ export default function SuccessPage() {
     clearCaptures();
     router.push('/');
   };
-
-  const averageConfidence =
-    captures.length > 0
-      ? Math.round(
-          (captures.reduce((sum, c) => sum + c.confidence, 0) / captures.length) *
-            100
-        )
-      : 0;
 
   return (
     <main className="min-h-screen bg-background flex flex-col items-center justify-center p-6 safe-area-top safe-area-bottom">
@@ -124,9 +129,9 @@ export default function SuccessPage() {
             </div>
             <div>
               <div className="text-2xl font-bold text-success">
-                {averageConfidence}%
+                {captures.filter((c) => !c.wasManual).length}
               </div>
-              <div className="text-xs text-text-secondary">Avg Confidence</div>
+              <div className="text-xs text-text-secondary">Auto</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-warning">
