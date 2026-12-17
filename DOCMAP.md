@@ -49,6 +49,7 @@ instead of quietly working around it.
 | Current tier, focus, roadmap, what's built vs. validated, measured results, open questions, decision log | `SMARTCAPTURE_SOUL_DOCUMENT.md` |
 | What changed recently and why; what to watch for | `SMARTCAPTURE_CHANGES.md` |
 | Tradeblock personas (Collector, Reseller), parent IC#1–8, critical moments, calibrated paranoia, stakeholders | `../tradeblock-app/PROJECT_CONTEXT_TRADEBLOCK.md`; `../tradeblock-app/TRADEBLOCK_SOUL_DOCUMENT.md` |
+| Native port kickoff, starting integration work in main-app, handoff package, port contract (steps → `files.type`, decision logic), what's measured, spike plan SP-1–SP-4, kickoff prompt ⚠️ | `docs/handoff/tradeblock-native-port-kickoff.md` (Q2 = C, 2026-12-17) |
 | Getting Smart Capture into the Tradeblock app, in-context testing, integration options (WebView / web route / RN port / no-ML sequence), Tradeblock add-to-closet photo flow, `files.type` labels, upload pipeline, feature flag, dev/preview builds ⚠️ | `docs/planning/tradeblock-integration-readiness.md` (planning only; order lives in Soul §02, path is Soul Q2) |
 | Original intent, object-agnostic SDK framing, locked ideation decisions, Face ID-style aspiration 🕰️ | `docs/ideation/sneaker-angle-capture-system.md` (framing superseded by SC-D6; §6 decisions still hold; its "Part C UX" is only a theme interface, so for real UX research see the research doc below) |
 

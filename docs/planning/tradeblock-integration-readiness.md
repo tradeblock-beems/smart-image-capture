@@ -25,6 +25,10 @@ inside the real Tradeblock app experience (flagged, internal only)?
 > Q-I3→Q10, Q-I4→Q11, Q-I5→Q12, Q-I6→Q13, Q-I7→Q14. Q-I8 wasn't carried into Soul;
 > it routes to the parent.
 
+> **Update (2026-12-17):** Q2 is decided: **option C, spike first.** What
+> changed since this doc (sides, box, ML-2/ML-3, versions) and the kickoff plan
+> are in `docs/handoff/tradeblock-native-port-kickoff.md` §5–§6. Read that first.
+
 ### How this was verified
 
 - Tradeblock code was read **read-only**, from local git refs and without a

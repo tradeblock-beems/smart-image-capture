@@ -345,6 +345,9 @@ foundational_decisions:
     date: "2025-12-22 (ideation §6, locked)"
     implications: "No server inference path. Model size and latency
                    budgets matter (spec §6)."
+    amended: "2026-12-17 (Beems, Q2): the native app runs the same
+              weights as TFLite on-device; TFJS stays for the web
+              prototype. Still no server inference."
 
   - id: SC-D2
     decision: "Core engine + pluggable object profiles. Sneakers is the
@@ -367,6 +370,9 @@ foundational_decisions:
                any native investment."
     made_by: "Beems"
     date: "2025-12-22 (ideation §6, locked)"
+    amended: "2026-12-17 (Beems, Q2): web phase closed on iPhone device
+              runs; native port starts with a spike. Android browser and
+              V3 measurements were not done first."
 
   - id: SC-D5
     decision: "7 required angles (top-down, sole, heel, toe, side-left,

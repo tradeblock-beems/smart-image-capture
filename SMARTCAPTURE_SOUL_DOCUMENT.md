@@ -58,15 +58,15 @@ not sure what to work on, go to §02. Before a product decision, check
 **Product:** Smart Capture, ML-guided multi-angle photo capture for
 Tradeblock listings
 **Owner / Builder:** Beems
-**Current Tier:** 🧁 **Core: built, not validated.** The full web
-prototype (landing → 7-angle guided capture → review → success) and a
-trained model shipped on 2025-12-22. Nothing has been measured on a real
-phone yet.
-**Last Updated:** 2026-12-04
-**Current focus:** **real-device validation.** Measure the prototype
-against spec §11 on iPhone Safari and Android Chrome before any model
-or feature work.
-**Next milestone:** V1 in §02, "Prove it builds and runs."
+**Current Tier:** 🧁 **Core: device-tested on iPhone, not measured.**
+The web prototype (9 Tradeblock-named photos, hold-to-capture, touch-up,
+review/export) went through four rounds of Beems's iPhone runs in
+December 2026. Its last full run auto-captured 9/9. Rates, latency and
+Android are not measured.
+**Last Updated:** 2026-12-17
+**Current focus:** **native port into the Tradeblock app (Q2 = C), spike
+first.** Handoff: `docs/handoff/tradeblock-native-port-kickoff.md`.
+**Next milestone:** C0 in §02, the native compatibility spike.
 
 **One-sentence framing:** We have a working-looking prototype and an
 offline accuracy number. We don't yet know whether it works in a
@@ -115,7 +115,7 @@ Read the constitution for:
 - [x] Deployed over HTTPS (Railway): https://smart-capture-production-e34264c6.up.railway.app (2026-12-04; project `smart-capture`, workspace 33 Strategies LLC, deployed with `railway up` from the working tree, not git-connected). Real model loads there in headless Chromium; phone reachability is checked in V2
 
 **V2 — Device validation (spec §8.1 checklist + §11 criteria)**
-- [ ] iPhone Safari: full 7-angle session completed
+- [x] iPhone Safari: full session completed (Beems, 2026-12-07, run `20261207-125104`: 9/9 auto-captured; informal, not a rate)
 - [ ] Android Chrome: full 7-angle session completed
 - [ ] Camera permission flow: grant, deny, revoke
 - [ ] Auto-capture triggers on each required angle (record per-angle results)
@@ -132,10 +132,17 @@ Read the constitution for:
 
 **V4 — Decide**
 - [ ] Side angles: accept, fix (Q4), or redefine (Q3), informed by the SP-10 side-label audit
-- [ ] Integration path into the Tradeblock app (Q2)
+- [x] Integration path into the Tradeblock app (Q2): native port (C), spike first (Beems, 2026-12-17)
 - [ ] Beems signs off Core → Complete
 
 ### Complete roadmap (in order; starts after V4 unless Beems moves in-context testing earlier, Q8)
+
+> 2026-12-17: Beems started the native work before V3/V4 finished. V3
+> measurements still matter as the browser baseline (R2) but no longer gate C0.
+
+**C0 — Native compatibility spike** *(next; handoff §6)*
+- [ ] SP-1 build, SP-2 Android native libraries, SP-3 inference in `onFrame`, SP-4 delegates passed on a throwaway main-app branch; SP-6/SP-7 if cheap; results in CHANGES with device / build / date
+- [ ] `.tflite` fp16 exported in this repo, with golden-image parity vs Keras on Beems's own photos (ML-1 / SP-5)
 
 **C1 — Ready for in-context testing (flagged, internal only)**
 - [ ] Angle ↔ Tradeblock `files.type` contract decided: sides (Q3), box, cover photo, provenance (Q5, Q11)
@@ -243,7 +250,7 @@ re-run since 2025-12-22 (no `node_modules` present on 2026-12-04).
 | # | Question | Blocks | Raised |
 |---|---|---|---|
 | Q1 | Does Beems accept the draft constitution (SC1–SC4, the two critical moments, tiers, R1–R6)? Drafted by Claude 2026-12-04. | Treating the constitution as authoritative | 2026-12-04 |
-| Q2 | How does capture get into the Tradeblock app? Options mapped in `docs/planning/tradeblock-integration-readiness.md` §2: (A) WebView hosting the prototype, (B) a route in Tradeblock's web app, (C) native RN port with an on-device runtime, (D) guided sequence with no model. Combinations possible. C tensions SC-D1/SC-D4. | Complete tier scope; how much prototype UI is worth polishing (R1) | 2026-12-04 |
+| ~~Q2~~ | **Decided 2026-12-17: native port (C), spike first** (§05). Original question: How does capture get into the Tradeblock app? Options mapped in `docs/planning/tradeblock-integration-readiness.md` §2: (A) WebView hosting the prototype, (B) a route in Tradeblock's web app, (C) native RN port with an on-device runtime, (D) guided sequence with no model. Combinations possible. C tensions SC-D1/SC-D4. | Complete tier scope; how much prototype UI is worth polishing (R1) | 2026-12-04 |
 | Q3 | Side angles: (a) keep two classes but accept either at capture time (runtime merge, no retrain) and assign `inner`/`outer` by user tag or instruction; (b) relabel to facing direction (toe-left/right, observable in one frame), retrain, and fix which shoe is photographed so the direction maps to `inner`/`outer`; (c) redefine as medial/lateral (weakly observable in one frame, likely accuracy cap); or (d) a single "side" class captured twice. Technical input: work map C2 and SP-10. | Retraining; SC-D5 | 2026-12-04 |
 | Q4 | Is 72% offline accuracy (weak sides) good enough to put in front of users, or does the model get fixed first? Answer after V3 measurements. | V4 | 2026-12-04 |
 | Q5 | Tradeblock's vocabulary is verified (`files.type`, free-form, client-defined): `outer, inner, top, bottom, back, front, sizeLabel, boxFront, boxBack`. Still open: (a) sides, since inner/outer = medial/lateral, not facing direction (ties to Q3); (b) one `box` class vs. `boxFront`/`boxBack`; (c) which angle is the cover photo (order 0); (d) photo format/resolution for listings. | C1; anything that writes labeled photos | 2026-12-04 |
@@ -282,6 +289,7 @@ re-run since 2025-12-22 (no `node_modules` present on 2026-12-04).
 - no listing badge for now (Q15).
 
 This overrides the research doc's conservative defaults. Also: motion-sensor auto-rotate (permission asked at Get Started), and landscape capture with floating controls over a full-width camera. | Beems's direction after device test round 3; `specs/feat-touch-up.md`, `specs/feat-auto-rotate-motion.md`, landscape spec amendment | Beems |
+| 2026-12-17 | **Q2: Smart Capture goes into the Tradeblock Expo app as a native port** (VisionCamera v5 + on-device TFLite), starting with the compatibility spike SP-1–SP-4 before feature work. This amends SC-D1 (TFJS → TFLite for native, same weights) and closes SC-D4's web-first phase on iPhone evidence only (Android untested). | Prototype works on Beems's iPhone runs; native is the long-term product (readiness §2 tech input). Handoff: `docs/handoff/tradeblock-native-port-kickoff.md` | Beems |
 
 ---
 

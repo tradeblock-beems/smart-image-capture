@@ -16,7 +16,38 @@
 
 ---
 
-## 2026-12-16 — Wider, shorter Heel (Back) and Toe box (Front) guides (BUILT, not deployed)
+## 2026-12-17 — Q2 decided (native port, spike first); handoff package for main-app
+
+### Changed
+- New `docs/handoff/tradeblock-native-port-kickoff.md`:
+  - read order;
+  - the behavior contract to port, with a step → `files.type` table;
+  - measured vs not measured;
+  - model facts;
+  - what changed since the readiness doc;
+  - the spike-first plan;
+  - guardrails;
+  - a paste-ready kickoff prompt for a session in main-app.
+- **Soul:**
+  - orientation updated;
+  - V2 iPhone and V4 Q2 checked;
+  - new C0 (spike) milestone;
+  - Q2 closed;
+  - decision row.
+- **Constitution:** SC-D1 and SC-D4 carry 2026-12-17 amendment notes.
+- **Readiness doc:** an update banner pointing to the handoff.
+- **DOCMAP:** a row for the handoff.
+- Committed `c6a9fc62` (rounds 1–4 + guides) and redeployed; the new heel guide is verified live.
+
+### Why
+Beems chose the native path and wants to start integration from the Tradeblock repo.
+
+### Verified
+main-app facts were re-read at `origin/dev` `1b2e2b8f5` (2026-12-14), read-only. The native versions are unchanged from the readiness doc. No VisionCamera, TFLite or Skia is present.
+
+---
+
+## 2026-12-16 — Wider, shorter Heel (Back) and Toe box (Front) guides (DEPLOYED 2026-12-17)
 
 ### Changed
 - `public/profiles/sneakers/silhouettes/heel.svg` and `toe.svg` redrawn.
