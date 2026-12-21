@@ -16,6 +16,27 @@
 
 ---
 
+## 2026-12-21 — fp16 `.tflite` export + offline golden parity, ML-1 / SP-5 offline half (status: VERIFIED offline)
+
+### Changed
+- New `scripts/training/export_tflite.py`: Keras → `keras.Model.export` (SavedModel) → `TFLiteConverter.from_saved_model`, fp16 weights (`--fp32` option, `from_keras_model` fallback). Output is in its own folder because `export_tfjs.py` rmtree's `public/models/sneaker-angles/`.
+- New `public/models/sneaker-angles-tflite/sneaker_angles_v2_fp16.tflite` (2.26 MB) + `metadata.json` (source SHA-256, TF 2.19.1 / Keras 3.16.0, input `[1,224,224,3]` float32 `[0,1]`, labels in `labels.json` order).
+- New `scripts/training/parity_tflite.py`: Keras vs TFLite interpreter on the identical array (bilinear resize to 224, RGB, ÷255); asserts label order vs `labels.json` and the profile's `classIndices`.
+- Plan: main-app workspace `specs/closet-add-redesign/phases/p0-smart-capture-spike-c0-lean.md` (Track 2).
+
+### Result (Mac CPU, Python 3.12.11 isolated venv in the session scratchpad, 2026-12-21)
+- Golden set: Beems's own run exports `test-captures/20261207-114959`, `-115359`, `-125104` (n = 23; `enhance-preview/` composites excluded; never `training-data/`). Below the 30–50 target; Beems accepted 23 for C0 (2026-12-21).
+- **PASS:** 0/23 top-1 mismatches, max |Δp| = 0.0094 (bar 0.02). Label order matches `labels.json` and every profile step. Raw JSON: `test-captures/parity-2026-12-21-fp16.json` (gitignored).
+
+### Why
+- C0 needs a native model file with proven parity before SP-3/SP-4 run on device, and before any model-gated write in B1.
+
+### Watch for
+- This is the offline half only. The on-device leg (same photos through each native engine) is B1's, before model-gated writes.
+- Unrelated to parity but visible in the run: all 3 toe photos are classified heel / top-down by *both* engines on the upright image. That matches the known sideways-training debt (the web scores 90°/270° copies for toe). The native port needs the rotated copies too (batch-of-3 latency is measured in SP-3).
+
+---
+
 ## 2026-12-17 — Q2 decided (native port, spike first); handoff package for main-app
 
 ### Changed

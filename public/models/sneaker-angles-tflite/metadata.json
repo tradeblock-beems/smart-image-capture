@@ -1,0 +1,37 @@
+{
+  "modelName": "sneaker-angles-classifier",
+  "version": "2.0.0",
+  "file": "sneaker_angles_v2_fp16.tflite",
+  "precision": "fp16",
+  "input": {
+    "shape": [
+      1,
+      224,
+      224,
+      3
+    ],
+    "dtype": "float32",
+    "range": [
+      0,
+      1
+    ]
+  },
+  "labels": [
+    "top-down",
+    "sole",
+    "heel",
+    "toe",
+    "side-left",
+    "side-right",
+    "size-tag",
+    "box"
+  ],
+  "source": {
+    "file": "sneaker_angles_model_v2.keras",
+    "sha256": "a2c529712b73b69435d6bb99640746bdf3b5decce9580b632c09b5bfb68debbd",
+    "route": "keras.Model.export (SavedModel) + TFLiteConverter.from_saved_model",
+    "tensorflow": "2.19.1",
+    "keras": "3.16.0"
+  },
+  "date": "2026-12-21"
+}
