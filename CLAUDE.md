@@ -70,6 +70,7 @@ src/profiles/   object profiles (only sneakers): angles, model, thresholds
 src/app/        screens: landing, capture, review, success
 src/lib/        storage (localStorage), utils
 public/models/sneaker-angles/   TFJS model + labels.json
+public/models/sneaker-angles-tflite/  fp16 .tflite for the native port (export_tflite.py)
 scripts/training/               Python pipeline: preprocess → split → train → evaluate → export
 ```
 

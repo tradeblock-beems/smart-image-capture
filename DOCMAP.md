@@ -80,7 +80,7 @@ instead of quietly working around it.
 | Wrong predictions, preprocessing, normalization, `[0,1]` vs `[-1,1]`, input size 224, label order | `CLAUDE.md` → Known Gotchas; `src/core/camera/frameUtils.ts`; `public/models/sneaker-angles/labels.json` |
 | TFJS loading, WebGL backend, placeholder model, model registry, inference hook, latency | `src/core/ml/`; spec §4.3–4.4; constitution SC2 (no placeholder in user paths) |
 | Accuracy, per-class metrics, confusion matrix, side-left vs side-right confusion, threshold 0.55, false positives | `models/evaluation_results.json`; Soul §02 Validation results + §03 At Risk; constitution R3, R5 |
-| Replacing / swapping the model, new export | Constitution §11 "Model swap check"; `scripts/training/export_tfjs.py` |
+| Replacing / swapping the model, new export | Constitution §11 "Model swap check"; `scripts/training/export_tfjs.py` (web), `export_tflite.py` + `parity_tflite.py` (native, golden parity) |
 | Fixing side-angle accuracy, relabeling, cleanlab, architecture choice (MobileNetV4, MobileCLIP, DINOv2), calibration, temperature scaling, margin rule, open-set rejection, blur/exposure gates, fp16/int8, LiteRT, OTA model updates | `docs/research/capture-technical-research-2026-12.md` §A; `smartcapture-tech-expert` (diagnose before retraining: P1) |
 | Native camera + ML in the Expo app: expo-camera limits, VisionCamera v5, frame processors, worklets, Nitro, react-native-fast-tflite, Core ML / GPU delegate, iOS haptics while camera active, WebView camera, dev/EAS build | `docs/research/capture-technical-research-2026-12.md` §B (version-sensitive, re-verify before acting); `smartcapture-tech-expert` P4 (spike checklist) |
 
